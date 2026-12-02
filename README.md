@@ -348,3 +348,9 @@ $ shentud tx broadcast signedTx.json
 # Check the balance of node0
 $ curl -s http:/localhost:1317/ctk/balance/$NODE0_KEY
 ```
+
+## Security patch release
+
+This release contains security patches maintained outside the public source tree.
+
+Use the release artifacts for distribution. The patched build configuration is not included in this commit.
