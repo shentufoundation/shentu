@@ -1,12 +1,13 @@
 ARG IMG_TAG=latest
 
 # Compile the shentud binary
-FROM golang:1.23-alpine AS shentud-builder
+FROM golang:1.25-alpine AS shentud-builder
 WORKDIR /src/app/
 ENV PACKAGES="curl make git libc-dev bash file gcc linux-headers eudev-dev"
 RUN apk add --no-cache $PACKAGES
 
 COPY go.mod go.sum* ./
+ENV GOPROXY=https://goproxy.cn|https://goproxy.io|https://proxy.golang.org|direct
 RUN go mod download
 
 COPY . .
