@@ -2,7 +2,7 @@ package v6
 
 import (
 	corestoretypes "cosmossdk.io/core/store"
-	"cosmossdk.io/store/prefix"
+	"github.com/cosmos/cosmos-sdk/store/v2/prefix"
 
 	"github.com/cosmos/cosmos-sdk/runtime"
 	sdk "github.com/cosmos/cosmos-sdk/types"

@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"cosmossdk.io/collections"
-	"cosmossdk.io/log"
+	"cosmossdk.io/log/v2"
 
 	"github.com/cosmos/cosmos-sdk/baseapp"
 	sdk "github.com/cosmos/cosmos-sdk/types"
