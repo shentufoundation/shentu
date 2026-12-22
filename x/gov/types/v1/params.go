@@ -9,7 +9,6 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	govtypesv1 "github.com/cosmos/cosmos-sdk/x/gov/types/v1"
 	govtypesv1beta1 "github.com/cosmos/cosmos-sdk/x/gov/types/v1beta1"
-	params "github.com/cosmos/cosmos-sdk/x/params/types"
 )
 
 const ParamCustom = "custom"
@@ -18,16 +17,6 @@ const ParamCustom = "custom"
 var (
 	ParamStoreKeyCustomParams = []byte("customparams")
 )
-
-// ParamKeyTable is the key declaration for parameters.
-func ParamKeyTable() params.KeyTable {
-	return params.NewKeyTable(
-		params.NewParamSetPair(govtypesv1.ParamStoreKeyDepositParams, govtypesv1.DepositParams{}, validateDepositParams),
-		params.NewParamSetPair(govtypesv1.ParamStoreKeyVotingParams, govtypesv1.VotingParams{}, validateVotingParams),
-		params.NewParamSetPair(govtypesv1.ParamStoreKeyTallyParams, govtypesv1.TallyParams{}, validateTally),
-		params.NewParamSetPair(ParamStoreKeyCustomParams, CustomParams{}, validateCustomParams),
-	)
-}
 
 func validateDepositParams(i interface{}) error {
 	v, ok := i.(govtypesv1.DepositParams)

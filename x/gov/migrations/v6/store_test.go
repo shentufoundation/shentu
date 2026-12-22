@@ -55,7 +55,7 @@ func TestMigrate6to7_DeletesEveryCertVotedEntry(t *testing.T) {
 		require.True(t, certVotedHas(ctx, app, id))
 	}
 
-	m := govkeeper.NewMigrator(app.GovKeeper, nil)
+	m := govkeeper.NewMigrator(app.GovKeeper)
 	require.NoError(t, m.Migrate6to7(ctx))
 
 	for _, id := range ids {
@@ -71,7 +71,7 @@ func TestMigrate6to7_NoEntriesIsNoop(t *testing.T) {
 	app := shentuapp.Setup(t, false)
 	ctx := app.BaseApp.NewContext(false)
 
-	m := govkeeper.NewMigrator(app.GovKeeper, nil)
+	m := govkeeper.NewMigrator(app.GovKeeper)
 	require.NoError(t, m.Migrate6to7(ctx))
 }
 
@@ -108,7 +108,7 @@ func TestMigrate6to7_TolerantOfUndecodableProposals(t *testing.T) {
 	require.NoError(t, app.GovKeeper.Proposals.Set(ctx, proposal.Id, proposal))
 	writeLegacyCertVotedEntry(t, ctx, app, proposal.Id)
 
-	m := govkeeper.NewMigrator(app.GovKeeper, nil)
+	m := govkeeper.NewMigrator(app.GovKeeper)
 	require.NoError(t, m.Migrate6to7(ctx))
 	require.False(t, certVotedHas(ctx, app, proposal.Id))
 }

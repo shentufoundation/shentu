@@ -88,9 +88,6 @@ func (a AppModuleBasic) RegisterGRPCGatewayRoutes(ctx client.Context, mux *runti
 	if err := govtypesv1.RegisterQueryHandlerClient(context.Background(), mux, govtypesv1.NewQueryClient(ctx)); err != nil {
 		panic(err)
 	}
-	if err := govtypesv1beta1.RegisterQueryHandlerClient(context.Background(), mux, govtypesv1beta1.NewQueryClient(ctx)); err != nil {
-		panic(err)
-	}
 	if err := typesv1.RegisterCustomQueryHandlerClient(context.Background(), mux, typesv1.NewCustomQueryClient(ctx)); err != nil {
 		panic(err)
 	}
@@ -124,9 +121,6 @@ type AppModule struct {
 	keeper        keeper.Keeper
 	accountKeeper govtypes.AccountKeeper
 	bankKeeper    govtypes.BankKeeper
-
-	// legacySubspace is used solely for migration of x/params managed parameters
-	legacySubspace govtypes.ParamSubspace
 }
 
 var _ appmodule.AppModule = AppModule{}
@@ -135,14 +129,12 @@ var _ appmodule.AppModule = AppModule{}
 func NewAppModule(
 	cdc codec.Codec,
 	keeper keeper.Keeper, ak govtypes.AccountKeeper, bk govtypes.BankKeeper,
-	ss govtypes.ParamSubspace,
 ) AppModule {
 	return AppModule{
 		AppModuleBasic: AppModuleBasic{cdc: cdc},
 		keeper:         keeper,
 		accountKeeper:  ak,
 		bankKeeper:     bk,
-		legacySubspace: ss,
 	}
 }
 
@@ -155,7 +147,7 @@ func (am AppModule) IsAppModule() {}
 func init() {
 	appmodule.Register(
 		&modulev1.Module{},
-		appmodule.Provide(gov.ProvideModule, typesv1.ParamKeyTable),
+		appmodule.Provide(gov.ProvideModule),
 		appmodule.Invoke(gov.InvokeAddRoutes, gov.InvokeSetHooks))
 }
 
@@ -170,12 +162,10 @@ func (am AppModule) RegisterServices(cfg module.Configurator) {
 	govtypesv1beta1.RegisterMsgServer(cfg.MsgServer(), keeper.NewLegacyMsgServerImpl(am.accountKeeper.GetModuleAddress(govtypes.ModuleName).String(), msgServer, am.keeper))
 	govtypesv1.RegisterMsgServer(cfg.MsgServer(), msgServer)
 
-	legacyQueryServer := govkeeper.NewLegacyQueryServer(&am.keeper.Keeper)
-	govtypesv1beta1.RegisterQueryServer(cfg.QueryServer(), legacyQueryServer)
 	govtypesv1.RegisterQueryServer(cfg.QueryServer(), govkeeper.NewQueryServer(&am.keeper.Keeper))
 	typesv1.RegisterCustomQueryServer(cfg.QueryServer(), keeper.NewCustomQueryServer(&am.keeper))
 
-	m := keeper.NewMigrator(am.keeper, am.legacySubspace)
+	m := keeper.NewMigrator(am.keeper)
 	err := cfg.RegisterMigration(govtypes.ModuleName, 1, m.Migrate1to2)
 	if err != nil {
 		panic(err)

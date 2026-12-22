@@ -2,7 +2,6 @@ package keeper
 
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
-	"github.com/cosmos/cosmos-sdk/x/gov/exported"
 
 	v5 "github.com/shentufoundation/shentu/v2/x/gov/migrations/v5"
 	v6 "github.com/shentufoundation/shentu/v2/x/gov/migrations/v6"
@@ -10,16 +9,12 @@ import (
 
 // Migrator is a struct for handling in-place store migrations.
 type Migrator struct {
-	keeper         Keeper
-	legacySubspace exported.ParamSubspace
+	keeper Keeper
 }
 
 // NewMigrator returns a new Migrator.
-func NewMigrator(keeper Keeper, legacySubspace exported.ParamSubspace) Migrator {
-	return Migrator{
-		keeper:         keeper,
-		legacySubspace: legacySubspace,
-	}
+func NewMigrator(keeper Keeper) Migrator {
+	return Migrator{keeper: keeper}
 }
 
 // Migrate1to2 migrates from version 1 to 2.
