@@ -832,6 +832,9 @@ func StoreKeys() (
 ) {
 	storeKeys := []string{
 		authtypes.StoreKey,
+		// Keep the legacy params key registered so the v2.21 store loader can
+		// remove the existing store during the upgrade.
+		legacyParamsStoreKey,
 		authzkeeper.StoreKey,
 		sdkbanktypes.StoreKey,
 		stakingtypes.StoreKey,
