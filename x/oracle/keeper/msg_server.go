@@ -2,10 +2,8 @@ package keeper
 
 import (
 	"context"
-	"crypto/sha256"
 	"encoding/hex"
 	"strconv"
-	"time"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
@@ -25,30 +23,7 @@ func NewMsgServerImpl(keeper Keeper) types.MsgServer {
 var _ types.MsgServer = msgServer{}
 
 func (k msgServer) CreateOperator(goCtx context.Context, msg *types.MsgCreateOperator) (*types.MsgCreateOperatorResponse, error) {
-	ctx := sdk.UnwrapSDKContext(goCtx)
-
-	operatorAddr, err := sdk.AccAddressFromBech32(msg.Address)
-	if err != nil {
-		return nil, err
-	}
-	proposerAddr, err := sdk.AccAddressFromBech32(msg.Proposer)
-	if err != nil {
-		return nil, err
-	}
-
-	if err := k.Keeper.CreateOperator(ctx, operatorAddr, msg.Collateral, proposerAddr, msg.Name); err != nil {
-		return nil, err
-	}
-	ctx.EventManager().EmitEvents(sdk.Events{
-		sdk.NewEvent(
-			types.TypeMsgCreateOperator,
-			sdk.NewAttribute("operator", msg.Address),
-			sdk.NewAttribute("operator_name", msg.Name),
-			sdk.NewAttribute("collateral", msg.Collateral.String()),
-		),
-	})
-
-	return &types.MsgCreateOperatorResponse{}, nil
+	return nil, types.ErrOracleDeprecated
 }
 
 func (k msgServer) RemoveOperator(goCtx context.Context, msg *types.MsgRemoveOperator) (*types.MsgRemoveOperatorResponse, error) {
@@ -68,25 +43,7 @@ func (k msgServer) RemoveOperator(goCtx context.Context, msg *types.MsgRemoveOpe
 }
 
 func (k msgServer) AddCollateral(goCtx context.Context, msg *types.MsgAddCollateral) (*types.MsgAddCollateralResponse, error) {
-	ctx := sdk.UnwrapSDKContext(goCtx)
-
-	addr, err := sdk.AccAddressFromBech32(msg.Address)
-	if err != nil {
-		return nil, err
-	}
-
-	if err := k.Keeper.AddCollateral(ctx, addr, msg.CollateralIncrement); err != nil {
-		return nil, err
-	}
-	ctx.EventManager().EmitEvents(sdk.Events{
-		sdk.NewEvent(
-			types.TypeMsgAddCollateral,
-			sdk.NewAttribute("operator", msg.Address),
-			sdk.NewAttribute("collateral_increment", msg.CollateralIncrement.String()),
-		),
-	})
-
-	return &types.MsgAddCollateralResponse{}, nil
+	return nil, types.ErrOracleDeprecated
 }
 
 func (k msgServer) ReduceCollateral(goCtx context.Context, msg *types.MsgReduceCollateral) (*types.MsgReduceCollateralResponse, error) {
@@ -135,49 +92,7 @@ func (k msgServer) WithdrawReward(goCtx context.Context, msg *types.MsgWithdrawR
 }
 
 func (k msgServer) CreateTask(goCtx context.Context, msg *types.MsgCreateTask) (*types.MsgCreateTaskResponse, error) {
-	ctx := sdk.UnwrapSDKContext(goCtx)
-
-	creatorAddr, err := sdk.AccAddressFromBech32(msg.Creator)
-	if err != nil {
-		return nil, err
-	}
-
-	taskParams := k.Keeper.GetTaskParams(ctx)
-	var windowSize int64
-	if msg.Wait == 0 {
-		windowSize = taskParams.AggregationWindow
-	} else {
-		windowSize = msg.Wait
-	}
-	var expiration time.Time
-	if msg.ValidDuration.Microseconds() == 0 {
-		expiration = ctx.BlockTime().Add(taskParams.ExpirationDuration)
-	} else {
-		expiration = ctx.BlockTime().Add(msg.ValidDuration)
-	}
-
-	smartContractTask := types.NewTask(
-		msg.Contract, msg.Function, ctx.BlockHeight(),
-		msg.Bounty, msg.Description, expiration,
-		creatorAddr, ctx.BlockHeight()+windowSize, windowSize)
-	if err := k.Keeper.CreateTask(ctx, creatorAddr, &smartContractTask); err != nil {
-		return nil, err
-	}
-
-	createTaskEvent := sdk.NewEvent(
-		types.TypeMsgCreateTask,
-		sdk.NewAttribute("contract", msg.Contract),
-		sdk.NewAttribute("function", msg.Function),
-		sdk.NewAttribute("bounty", msg.Bounty.String()),
-		sdk.NewAttribute("description", msg.Description),
-		sdk.NewAttribute("expiration", expiration.String()),
-		sdk.NewAttribute("creator", msg.Creator),
-		sdk.NewAttribute("windowSize", strconv.FormatInt(windowSize, 10)),
-		sdk.NewAttribute("closingHeight", strconv.FormatInt(ctx.BlockHeight()+windowSize, 10)),
-	)
-	ctx.EventManager().EmitEvent(createTaskEvent)
-
-	return &types.MsgCreateTaskResponse{}, nil
+	return nil, types.ErrOracleDeprecated
 }
 
 func (k msgServer) TaskResponse(goCtx context.Context, msg *types.MsgTaskResponse) (*types.MsgTaskResponseResponse, error) {
@@ -226,44 +141,7 @@ func (k msgServer) DeleteTask(goCtx context.Context, msg *types.MsgDeleteTask) (
 }
 
 func (k msgServer) CreateTxTask(goCtx context.Context, msg *types.MsgCreateTxTask) (*types.MsgCreateTxTaskResponse, error) {
-	ctx := sdk.UnwrapSDKContext(goCtx)
-
-	creatorAddr, _ := sdk.AccAddressFromBech32(msg.Creator)
-	if msg.ValidTime.Before(ctx.BlockTime()) {
-		return nil, types.ErrOverdueValidTime
-	}
-
-	hashByte := sha256.Sum256(msg.AtxBytes)
-	athHash := hex.EncodeToString(hashByte[:])
-
-	txTask, err := k.BuildTxTask(ctx, hashByte[:], msg.Creator, msg.Bounty, msg.ValidTime)
-	if err != nil {
-		return nil, err
-	}
-
-	if err := k.Keeper.CreateTask(ctx, creatorAddr, txTask); err != nil {
-		return nil, err
-	}
-
-	ctx.EventManager().EmitEvents(sdk.Events{
-		sdk.NewEvent(
-			types.TypeMsgCreateTxTask,
-			sdk.NewAttribute("atx_hash", athHash),
-			sdk.NewAttribute("creator", msg.Creator),
-			sdk.NewAttribute("chain_id", msg.ChainId),
-			sdk.NewAttribute("bounty", msg.Bounty.String()),
-			sdk.NewAttribute("valid_time", msg.ValidTime.String()),
-		),
-		sdk.NewEvent(
-			sdk.EventTypeMessage,
-			sdk.NewAttribute(sdk.AttributeKeyModule, types.AttributeValueCategory),
-			sdk.NewAttribute(sdk.AttributeKeySender, msg.Creator),
-		),
-	})
-
-	return &types.MsgCreateTxTaskResponse{
-		AtxHash: hashByte[:],
-	}, nil
+	return nil, types.ErrOracleDeprecated
 }
 
 func (k msgServer) TxTaskResponse(goCtx context.Context, msg *types.MsgTxTaskResponse) (*types.MsgTxTaskResponseResponse, error) {

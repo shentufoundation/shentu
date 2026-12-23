@@ -34,17 +34,13 @@ func NewTxCmd() *cobra.Command {
 	}
 
 	oracleTxCmds.AddCommand(
-		GetCmdCreateOperator(),
 		GetCmdRemoveOperator(),
-		GetCmdDepositCollateral(),
 		GetCmdWithdrawCollateral(),
 		GetCmdClaimReward(),
-		GetCmdCreateTask(),
 		GetCmdRespondToTask(),
 		GetCmdDeleteTask(),
 		GetCmdRespondToTxTask(),
 		GetCmdDeleteTxTask(),
-		GetCmdCreateTxTask(),
 	)
 
 	return oracleTxCmds
