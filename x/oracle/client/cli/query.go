@@ -22,7 +22,7 @@ const (
 func GetQueryCmd() *cobra.Command {
 	oracleQueryCmds := &cobra.Command{
 		Use:   types.ModuleName,
-		Short: "Oracle staking subcommands",
+		Short: "Query Oracle operators, withdrawals, tasks and parameters",
 	}
 
 	oracleQueryCmds.AddCommand(
