@@ -216,7 +216,10 @@ func TestAppImportExport(t *testing.T) {
 		}, // ordering may change but it doesn't matter
 		{app.GetKey(distrtypes.StoreKey), newApp.GetKey(distrtypes.StoreKey), [][]byte{}},
 		{app.GetKey(minttypes.StoreKey), newApp.GetKey(minttypes.StoreKey), [][]byte{}},
-		{app.GetKey(slashingtypes.StoreKey), newApp.GetKey(slashingtypes.StoreKey), [][]byte{}},
+		// Empty missed-block bitmap chunks are retained in the store but omitted from genesis export.
+		{app.GetKey(slashingtypes.StoreKey), newApp.GetKey(slashingtypes.StoreKey), [][]byte{
+			slashingtypes.ValidatorMissedBlockBitmapKeyPrefix,
+		}},
 		{app.GetKey(banktypes.StoreKey), newApp.GetKey(banktypes.StoreKey), [][]byte{banktypes.BalancesPrefix}},
 		{app.GetKey(govtypes.StoreKey), newApp.GetKey(govtypes.StoreKey), [][]byte{}},
 		{app.GetKey(certtypes.StoreKey), newApp.GetKey(certtypes.StoreKey), [][]byte{}},
