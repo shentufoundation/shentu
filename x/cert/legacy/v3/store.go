@@ -3,9 +3,8 @@ package v3
 import (
 	"encoding/binary"
 
-	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
-
 	"github.com/cosmos/cosmos-sdk/codec"
+	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 
 	"github.com/shentufoundation/shentu/v2/x/cert/types"
 )

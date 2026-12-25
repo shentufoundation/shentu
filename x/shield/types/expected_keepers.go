@@ -1,8 +1,10 @@
 package types
 
-import "context"
+import (
+	"context"
 
-import sdk "github.com/cosmos/cosmos-sdk/types"
+	sdk "github.com/cosmos/cosmos-sdk/types"
+)
 
 // AccountKeeper defines the expected account keeper.
 type AccountKeeper interface {
