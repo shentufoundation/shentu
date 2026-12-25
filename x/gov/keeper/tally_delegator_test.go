@@ -61,14 +61,14 @@ func setupTallyFixture(t *testing.T) (*shentuapp.ShentuApp, sdk.Context, govtype
 
 	val, err := app.StakingKeeper.Validator(ctx, sdk.ValAddress(valAcc))
 	require.NoError(t, err)
-	t.Logf("DEBUG status=%v bonded=%v shares=%v", val.GetStatus(), val.GetBondedTokens(), val.GetDelegatorShares())
+	t.Logf("DEBUG status=%v bonded=%v shares=%v", val.GetStatus(), val.GetValidatorPower(), val.GetDelegatorShares())
 	require.True(t, val.IsBonded(), "validator must be bonded for tally math")
-	require.Equal(t, int64(3_000_000), val.GetBondedTokens().Int64())
+	require.Equal(t, int64(3_000_000), val.GetValidatorPower().Int64())
 	require.Equal(t, "3000000.000000000000000000", val.GetDelegatorShares().String())
 
 	// sanity: delegator voting power for 1M shares must be 1M
 	shares := math.LegacyNewDec(1_000_000)
-	power := shares.MulInt(val.GetBondedTokens()).Quo(val.GetDelegatorShares())
+	power := shares.MulInt(val.GetValidatorPower()).Quo(val.GetDelegatorShares())
 	require.Equal(t, "1000000.000000000000000000", power.String())
 
 	// submit a proposal (any msg signed by gov; tally only uses the id)

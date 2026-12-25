@@ -4,7 +4,6 @@ import (
 	"cosmossdk.io/core/store"
 
 	"github.com/cosmos/cosmos-sdk/codec"
-	paramtypes "github.com/cosmos/cosmos-sdk/x/params/types"
 
 	"github.com/shentufoundation/shentu/v2/x/oracle/types"
 )
@@ -17,7 +16,6 @@ type Keeper struct {
 	distrKeeper   types.DistrKeeper
 	stakingKeeper types.StakingKeeper
 	CertKeeper    types.CertKeeper
-	paramSpace    paramtypes.Subspace
 }
 
 func NewKeeper(
@@ -28,7 +26,6 @@ func NewKeeper(
 	stakingKeeper types.StakingKeeper,
 	bankKeeper types.BankKeeper,
 	certKeeper types.CertKeeper,
-	paramSpace paramtypes.Subspace,
 ) Keeper {
 	return Keeper{
 		cdc:           cdc,
@@ -38,7 +35,6 @@ func NewKeeper(
 		distrKeeper:   distriKeeper,
 		stakingKeeper: stakingKeeper,
 		CertKeeper:    certKeeper,
-		paramSpace:    paramSpace,
 	}
 }
 

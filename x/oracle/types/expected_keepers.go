@@ -6,11 +6,6 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 )
 
-type ParamSubspace interface {
-	Get(ctx context.Context, key []byte, ptr interface{})
-	Set(ctx context.Context, key []byte, param interface{})
-}
-
 type AccountKeeper interface {
 	GetAccount(ctx context.Context, addr sdk.AccAddress) sdk.AccountI
 	GetModuleAddress(moduleName string) sdk.AccAddress

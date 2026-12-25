@@ -39,6 +39,7 @@ const (
 const (
 	errInconsistentOperators uint32 = 301
 	errFailedToCastTask      uint32 = 401
+	errOracleDeprecated      uint32 = 402
 )
 
 var (
@@ -72,4 +73,5 @@ var (
 	ErrInconsistentOperators = errors.Register(ModuleName, errInconsistentOperators, "two operators not consistent")
 
 	ErrFailedToCastTask = errors.Register(ModuleName, errFailedToCastTask, "failed to cast to concrete task")
+	ErrOracleDeprecated = errors.Register(ModuleName, errOracleDeprecated, "oracle operation is deprecated")
 )

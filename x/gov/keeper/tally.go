@@ -138,7 +138,7 @@ func fetchBondedValidators(ctx context.Context, k Keeper, validators map[string]
 		}
 		validators[validator.GetOperator()] = govtypesv1.NewValidatorGovInfo(
 			valBz,
-			validator.GetBondedTokens(),
+			validator.GetValidatorPower(),
 			validator.GetDelegatorShares(),
 			math.LegacyZeroDec(),
 			govtypesv1.WeightedVoteOptions{},
@@ -154,7 +154,7 @@ func fetchBondedValidators(ctx context.Context, k Keeper, validators map[string]
 
 func passAndVetoStakeResult(ctx context.Context, k Keeper, th TallyHelper) (pass bool, veto bool) {
 	// If there is no staked coins, the proposal fails.
-	totalBonded, err := k.stakingKeeper.TotalBondedTokens(ctx)
+	totalBonded, err := k.stakingKeeper.TotalValidatorPower(ctx)
 	if err != nil {
 		return false, false
 	}

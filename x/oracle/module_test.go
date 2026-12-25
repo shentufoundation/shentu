@@ -6,7 +6,7 @@ package oracle_test
 //
 //	"github.com/stretchr/testify/require"
 //
-//	"cosmossdk.io/log"
+//	"cosmossdk.io/log/v2"
 //	dbm "github.com/cometbft/cometbft-db"
 //	abcitypes "github.com/cometbft/cometbft/abci/types"
 //	tmjson "github.com/cometbft/cometbft/libs/json"
