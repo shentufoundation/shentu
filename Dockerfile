@@ -1,7 +1,7 @@
 ARG IMG_TAG=latest
 
 # Compile the shentud binary
-FROM golang:1.26.11-alpine AS shentud-builder
+FROM golang:1.26.12-alpine AS shentud-builder
 WORKDIR /src/app/
 ENV PACKAGES="curl make git libc-dev bash file gcc linux-headers eudev-dev"
 RUN apk add --no-cache $PACKAGES
