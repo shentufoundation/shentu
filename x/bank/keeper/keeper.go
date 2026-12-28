@@ -3,7 +3,7 @@ package keeper
 
 import (
 	"cosmossdk.io/core/store"
-	"cosmossdk.io/log"
+	"cosmossdk.io/log/v2"
 
 	"github.com/cosmos/cosmos-sdk/codec"
 	bankKeeper "github.com/cosmos/cosmos-sdk/x/bank/keeper"

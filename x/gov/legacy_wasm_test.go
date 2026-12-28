@@ -41,13 +41,13 @@ func TestGenesisRoundTripHistoricalWasmParams(t *testing.T) {
 	require.NoError(t, app.GovKeeper.ProposalID.Set(ctx, 43))
 	// Persist the proposal without decoding its Any; export must decode from storage.
 	require.NoError(t, app.GovKeeper.Proposals.Set(ctx, 42, proposal))
-	module := govmodule.NewAppModule(app.AppCodec(), app.GovKeeper, app.AccountKeeper, app.BankKeeper, app.GetSubspace("gov"))
+	module := govmodule.NewAppModule(app.AppCodec(), app.GovKeeper, app.AccountKeeper, app.BankKeeper)
 	jsonState := module.ExportGenesis(ctx, app.AppCodec())
 	require.Contains(t, string(jsonState), `"@type":"/cosmwasm.wasm.v1.MsgUpdateParams"`)
 
 	app2 := shentuapp.Setup(t, false)
 	ctx2 := app2.BaseApp.NewContext(false)
-	module2 := govmodule.NewAppModule(app2.AppCodec(), app2.GovKeeper, app2.AccountKeeper, app2.BankKeeper, app2.GetSubspace("gov"))
+	module2 := govmodule.NewAppModule(app2.AppCodec(), app2.GovKeeper, app2.AccountKeeper, app2.BankKeeper)
 	module2.InitGenesis(ctx2, app2.AppCodec(), jsonState)
 	jsonState2 := module2.ExportGenesis(ctx2, app2.AppCodec())
 	require.JSONEq(t, string(jsonState), string(jsonState2))

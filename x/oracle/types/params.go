@@ -5,8 +5,6 @@ import (
 	"time"
 
 	"cosmossdk.io/math"
-
-	params "github.com/cosmos/cosmos-sdk/x/params/types"
 )
 
 var (
@@ -30,14 +28,6 @@ var (
 	DefaultLockedInBlocks    = int64(30)
 	DefaultMinimumCollateral = int64(50000)
 )
-
-// ParamKeyTable is the key declaration for parameters.
-func ParamKeyTable() params.KeyTable {
-	return params.NewKeyTable(
-		params.NewParamSetPair(ParamsStoreKeyTaskParams, TaskParams{}, validateTaskParams),
-		params.NewParamSetPair(ParamsStoreKeyPoolParams, LockedPoolParams{}, validatePoolParams),
-	)
-}
 
 // NewTaskParams returns a TaskParams object.
 func NewTaskParams(
