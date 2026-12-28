@@ -1,5 +1,13 @@
 # Oracle
 
+> Starting in v2.21.0, Oracle is query-only for users. All 11 message handlers return
+> `ErrOracleDeprecated`. Historical transactions remain decodable, and block processing
+> continues to handle outstanding withdrawals and tasks. The descriptions below
+> document the original module behavior.
+
+Before upgrading, check that all operators have exited and all rewards and collateral
+have been paid. Users cannot initiate withdrawals or remove operators after the upgrade.
+
 The `oracle` module facilitates real-time security checks by providing on-chain security scores from audited smart contracts that can be queried by a Security Oracle on any chain.
 Shentu Chain users can serve as `Operator`s, which provide queriers with security scores for audited smart contracts and earn rewards for doing so. The reward an operator receives is proportional to the amount of collateral the operator locks up. Also, operators' security scores for a given smart contract are weighted by their collateral. In this way, the `oracle` module serves as the Oracle Combinator, which combines the various results from each operator into a composite score.
 

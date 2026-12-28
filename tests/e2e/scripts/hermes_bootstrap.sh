@@ -52,6 +52,7 @@ rpc_timeout = '10s'
 account_prefix = 'shentu'
 key_name = 'rly01-shentu-a'
 store_prefix = 'ibc'
+compat_mode = '0.37'
 max_gas = 6000000
 gas_price = { price = 0.005, denom = 'uctk' }
 gas_multiplier = 1.5
@@ -69,6 +70,7 @@ rpc_timeout = '10s'
 account_prefix = 'shentu'
 key_name = 'rly01-shentu-b'
 store_prefix = 'ibc'
+compat_mode = '0.37'
 max_gas = 6000000
 gas_price = { price = 0.005, denom = 'uctk' }
 gas_multiplier = 1.5
@@ -121,6 +123,7 @@ rpc_timeout = '10s'
 account_prefix = 'shentu'
 key_name = 'rly01-shentu-a'
 store_prefix = 'ibc'
+compat_mode = '0.37'
 max_gas = 6000000
 gas_price = { price = 0, denom = 'uctk' }
 gas_multiplier = 1.5
@@ -139,6 +142,7 @@ rpc_timeout = '10s'
 account_prefix = 'shentu'
 key_name = 'rly01-shentu-b'
 store_prefix = 'ibc'
+compat_mode = '0.37'
 max_gas =  6000000
 gas_price = { price = 0, denom = 'uctk' }
 gas_multiplier = 1.5
