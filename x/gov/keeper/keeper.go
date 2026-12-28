@@ -56,7 +56,17 @@ func NewKeeper(
 	authKeeper govtypes.AccountKeeper, distrKeeper types.DistributionKeeper, legacyRouter v1beta1.Router,
 	router baseapp.MessageRouter, config govtypes.Config, authority string,
 ) Keeper {
-	cosmosKeeper := govkeeper.NewKeeper(cdc, storeService, authKeeper, bankKeeper, stakingKeeper, distrKeeper, router, config, authority)
+	cosmosKeeper := govkeeper.NewKeeper(
+		cdc,
+		storeService,
+		authKeeper,
+		bankKeeper,
+		distrKeeper,
+		router,
+		config,
+		authority,
+		govkeeper.NewDefaultCalculateVoteResultsAndVotingPower(stakingKeeper),
+	)
 	return Keeper{
 		Keeper:        *cosmosKeeper,
 		authKeeper:    authKeeper,

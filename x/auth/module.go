@@ -15,7 +15,6 @@ import (
 	"github.com/cosmos/cosmos-sdk/types/module"
 	simtypes "github.com/cosmos/cosmos-sdk/types/simulation"
 	cosmosauth "github.com/cosmos/cosmos-sdk/x/auth"
-	"github.com/cosmos/cosmos-sdk/x/auth/exported"
 	authkeeper "github.com/cosmos/cosmos-sdk/x/auth/keeper"
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 
@@ -24,7 +23,7 @@ import (
 	"github.com/shentufoundation/shentu/v2/x/auth/types"
 )
 
-const ConsensusVersion = 6
+const ConsensusVersion = 7
 
 var (
 	_ module.AppModuleBasic      = AppModule{}
@@ -84,9 +83,6 @@ type AppModule struct {
 	authKeeper authkeeper.AccountKeeper
 	bankKeeper types.BankKeeper
 	certKeeper types.CertKeeper
-
-	// legacySubspace is used solely for migration of x/params managed parameters
-	legacySubspace exported.Subspace
 }
 
 func (am AppModule) IsOnePerModuleType() {}
@@ -101,16 +97,14 @@ func NewAppModule(
 	bk types.BankKeeper,
 	ck types.CertKeeper,
 	randGenAccountsFn authtypes.RandomGenesisAccountsFn,
-	ss exported.Subspace,
 ) AppModule {
 	return AppModule{
 		AppModuleBasic:  AppModuleBasic{cdc: cdc},
-		cosmosAppModule: cosmosauth.NewAppModule(cdc, ak, randGenAccountsFn, ss),
+		cosmosAppModule: cosmosauth.NewAppModule(cdc, ak, randGenAccountsFn),
 		keeper:          keeper,
 		authKeeper:      ak,
 		bankKeeper:      bk,
 		certKeeper:      ck,
-		legacySubspace:  ss,
 	}
 }
 
@@ -119,7 +113,7 @@ func (am AppModule) RegisterServices(cfg module.Configurator) {
 	types.RegisterMsgServer(cfg.MsgServer(), keeper.NewMsgServerImpl(am.keeper))
 	authtypes.RegisterQueryServer(cfg.QueryServer(), authkeeper.NewQueryServer(am.authKeeper))
 
-	m := keeper.NewMigrator(am.authKeeper, am.keeper, cfg.QueryServer(), am.legacySubspace)
+	m := keeper.NewMigrator(am.authKeeper, am.keeper, cfg.QueryServer())
 	err := cfg.RegisterMigration(types.ModuleName, 1, m.Migrate1to2)
 	if err != nil {
 		panic(err)
@@ -130,16 +124,12 @@ func (am AppModule) RegisterServices(cfg module.Configurator) {
 		panic(err)
 	}
 
-	if err := cfg.RegisterMigration(types.ModuleName, 3, m.Migrate3to4); err != nil {
-		panic(fmt.Sprintf("failed to migrate x/%s from version 3 to 4: %v", types.ModuleName, err))
-	}
-
-	if err := cfg.RegisterMigration(types.ModuleName, 4, m.Migrate4To5); err != nil {
-		panic(fmt.Sprintf("failed to migrate x/%s from version 4 to 5", types.ModuleName))
-	}
-
 	if err := cfg.RegisterMigration(types.ModuleName, 5, m.Migrate5To6); err != nil {
 		panic(fmt.Sprintf("failed to migrate x/%s from version 5 to 6", types.ModuleName))
+	}
+
+	if err := cfg.RegisterMigration(types.ModuleName, 6, m.Migrate6To7); err != nil {
+		panic(fmt.Sprintf("failed to migrate x/%s from version 6 to 7", types.ModuleName))
 	}
 }
 

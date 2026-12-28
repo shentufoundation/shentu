@@ -8,30 +8,48 @@ import (
 	"github.com/shentufoundation/shentu/v2/x/oracle/types"
 )
 
-// SetTaskParams sets the current task params to the global param store.
+// SetTaskParams stores the current task parameters in the oracle store.
 func (k Keeper) SetTaskParams(ctx context.Context, taskParams types.TaskParams) {
 	sdkCtx := sdk.UnwrapSDKContext(ctx)
-	k.paramSpace.Set(sdkCtx, types.ParamsStoreKeyTaskParams, &taskParams)
+	store := k.storeService.OpenKVStore(sdkCtx)
+	bz := k.cdc.MustMarshalLengthPrefixed(&taskParams)
+	if err := store.Set(types.ParamsStoreKeyTaskParams, bz); err != nil {
+		panic(err)
+	}
 }
 
-// GetTaskParams gets the current task params from the global param store.
+// GetTaskParams gets the current task parameters from the oracle store.
 func (k Keeper) GetTaskParams(ctx context.Context) types.TaskParams {
 	var taskParams types.TaskParams
 	sdkCtx := sdk.UnwrapSDKContext(ctx)
-	k.paramSpace.Get(sdkCtx, types.ParamsStoreKeyTaskParams, &taskParams)
+	store := k.storeService.OpenKVStore(sdkCtx)
+	bz, err := store.Get(types.ParamsStoreKeyTaskParams)
+	if err != nil || bz == nil {
+		return taskParams
+	}
+	k.cdc.MustUnmarshalLengthPrefixed(bz, &taskParams)
 	return taskParams
 }
 
-// SetLockedPoolParams sets the current locked pool params to the global param store.
+// SetLockedPoolParams stores the current locked pool parameters in the oracle store.
 func (k Keeper) SetLockedPoolParams(ctx context.Context, poolParams types.LockedPoolParams) {
 	sdkCtx := sdk.UnwrapSDKContext(ctx)
-	k.paramSpace.Set(sdkCtx, types.ParamsStoreKeyPoolParams, &poolParams)
+	store := k.storeService.OpenKVStore(sdkCtx)
+	bz := k.cdc.MustMarshalLengthPrefixed(&poolParams)
+	if err := store.Set(types.ParamsStoreKeyPoolParams, bz); err != nil {
+		panic(err)
+	}
 }
 
-// GetLockedPoolParams gets the current locked pool params from the global param store.
+// GetLockedPoolParams gets the current locked pool parameters from the oracle store.
 func (k Keeper) GetLockedPoolParams(ctx context.Context) types.LockedPoolParams {
 	var poolParams types.LockedPoolParams
 	sdkCtx := sdk.UnwrapSDKContext(ctx)
-	k.paramSpace.Get(sdkCtx, types.ParamsStoreKeyPoolParams, &poolParams)
+	store := k.storeService.OpenKVStore(sdkCtx)
+	bz, err := store.Get(types.ParamsStoreKeyPoolParams)
+	if err != nil || bz == nil {
+		return poolParams
+	}
+	k.cdc.MustUnmarshalLengthPrefixed(bz, &poolParams)
 	return poolParams
 }
