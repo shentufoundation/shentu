@@ -83,7 +83,7 @@ func RandomizedGenState(simState *module.SimulationState) {
 	)
 
 	params := authtypes.NewParams(maxMemoChars, txSigLimit, txSizeCostPerByte,
-		sigVerifyCostED25519, sigVerifyCostSECP256K1)
+		sigVerifyCostED25519, sigVerifyCostSECP256K1, 0)
 	genesisAccs := RandomGenesisAccounts(simState)
 
 	authGenesis := authtypes.NewGenesisState(params, genesisAccs)
